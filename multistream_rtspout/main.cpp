@@ -8,6 +8,7 @@
 
 #define num_sources 4
 
+// placeholder values
 const char *uri_list =
         "file:///workspace/data/test.mp4,"
         "file:///workspace/data/test.mp4,"
