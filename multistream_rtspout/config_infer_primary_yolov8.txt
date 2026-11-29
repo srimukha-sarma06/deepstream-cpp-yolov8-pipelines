@@ -4,7 +4,7 @@ net-scale-factor=0.0039215697906911373
 model-color-format=0
 
 # --- PATHS (Updated for your setup) ---
-onnx-file=/workspace/models/models/Fire_Smoke.onnx
+onnx-file=/workspace/models/Fire_Smoke.onnx
 model-engine-file=/workspace/models/engine_models/model_b4_gpu0_fp16.engine
 labelfile-path=/workspace/model_labels/model_labels.txt
 
