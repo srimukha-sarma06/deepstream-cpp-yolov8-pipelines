@@ -2,12 +2,10 @@
 build/
 */build/
 
-models/
-*/models/
+
 # DeepStream / TensorRT
 *.engine
 *.trt
-*.onnx
 
 # Video files
 *.mp4

@@ -111,12 +111,36 @@ static void cb_newpad4(GstElement *src, GstPad *new_pad, gpointer data){
     gst_object_unref(sinkpad);
 }
 
+static gboolean bus_call(GstBus *bus, GstMessage *msg, gpointer data){
+    GMainLoop *loop = (GMainLoop *)data;
+
+    switch(GST_MESSAGE_TYPE(msg)){
+        case GST_MESSAGE_EOS:
+            g_print("End of stream\n");
+            g_main_loop_quit(loop);
+            break;
+        case GST_MESSAGE_ERROR: {
+            GError *err = NULL;
+            gchar *dbg = NULL;
+            gst_message_parse_error(msg, &err, &dbg);
+            g_printerr("ERROR from %s: %s\n%s\n", GST_OBJECT_NAME(msg->src), err->message, dbg ? dbg : "");
+            g_error_free(err);
+            g_free(dbg);
+            g_main_loop_quit(loop);
+            break;
+        }
+        default:
+            break;
+    }
+    return TRUE;
+}
+
 int main(int argc, char *argv[]){
-    //GMainLoop *loop = NULL;
+    GMainLoop *loop = NULL;
 
     //initialize Gstreamer
     gst_init(&argc, &argv);
-    //loop = g_main_loop_new(NULL, FALSE);
+    loop = g_main_loop_new(NULL, FALSE);
 
     GstElement *pipeline= gst_pipeline_new("ds-pipeline");
 
@@ -142,10 +166,10 @@ int main(int argc, char *argv[]){
     }
 
     //configure elements
-    g_object_set(G_OBJECT(source1), "uri", "file:///workspace/data/test.mp4", NULL);
-    g_object_set(G_OBJECT(source2), "uri", "file:///workspace/data/test.mp4", NULL);
-    g_object_set(G_OBJECT(source3), "uri", "file:///workspace/data/test.mp4", NULL);
-    g_object_set(G_OBJECT(source4), "uri", "file:///workspace/data/test.mp4", NULL);
+    g_object_set(G_OBJECT(source1), "uri", "file:///workspace/data/outputs_basic_pipeline/output.mp4", NULL);
+    g_object_set(G_OBJECT(source2), "uri", "file:///workspace/data/outputs_basic_pipeline/output.mp4", NULL);
+    g_object_set(G_OBJECT(source3), "uri", "file:///workspace/data/outputs_basic_pipeline/output.mp4", NULL);
+    g_object_set(G_OBJECT(source4), "uri", "file:///workspace/data/outputs_basic_pipeline/output.mp4", NULL);
 
     g_object_set(G_OBJECT(streammux), "width", 1280, "height", 720, "batch-size", 4, "batched-push-timeout", 4000000,"live-source", 0, NULL);
     g_object_set(G_OBJECT(pgie), "config-file-path", "/workspace/basic_pipeline/config_infer_primary_yolov8.txt", NULL);
@@ -180,17 +204,19 @@ int main(int argc, char *argv[]){
     g_signal_connect(source3, "pad-added", G_CALLBACK(cb_newpad3), streammux);
     g_signal_connect(source4, "pad-added", G_CALLBACK(cb_newpad4), streammux);
 
-    gst_element_set_state(pipeline, GST_STATE_PLAYING);
+    GstBus *bus = gst_element_get_bus(pipeline);
+    guint bus_watch_id = gst_bus_add_watch(bus, bus_call, loop);
+    gst_object_unref(bus);
 
     g_timeout_add_seconds(3, graph_generation, pipeline);
 
-    GstBus *bus = gst_element_get_bus(pipeline);
-    gst_bus_timed_pop_filtered(bus, GST_CLOCK_TIME_NONE, static_cast<GstMessageType>(GST_MESSAGE_ERROR | GST_MESSAGE_EOS));
+    gst_element_set_state(pipeline, GST_STATE_PLAYING);
+    g_main_loop_run(loop);
 
-    //Free resources
     gst_element_set_state(pipeline, GST_STATE_NULL);
-    gst_object_unref(GST_OBJECT(bus));
-    gst_object_unref(GST_OBJECT(pipeline));
+    g_source_remove(bus_watch_id);
+    g_main_loop_unref(loop);
+    gst_object_unref(pipeline);
 
     return 0;
 }   
