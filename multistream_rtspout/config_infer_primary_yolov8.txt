@@ -4,9 +4,9 @@ net-scale-factor=0.0039215697906911373
 model-color-format=0
 
 # --- PATHS (Updated for your setup) ---
-onnx-file=/workspace/data/multi/models/10-06-2025.onnx
-model-engine-file=/workspace/data/multi//build/model_b4_gpu0_fp16.engine
-labelfile-path=/workspace/data/model_labels_10-06-2025.txt
+onnx-file=/workspace/models/models/Fire_Smoke.onnx
+model-engine-file=/workspace/models/engine_models/model_b4_gpu0_fp16.engine
+labelfile-path=/workspace/model_labels/model_labels.txt
 
 # --- MODEL SPECS ---
 # Force this to 3 to match your model
@@ -23,7 +23,7 @@ symmetric-padding=1
 
 # --- PARSER ---
 # This points to the library you just compiled in /workspace/data
-custom-lib-path=/workspace/data/DeepStream-Yolo/nvdsinfer_custom_impl_Yolo/libnvdsinfer_custom_impl_Yolo.so
+custom-lib-path=/workspace/yolo-custom-parser/libnvdsinfer_custom_impl_Yolo.so
 parse-bbox-func-name=NvDsInferParseYolo
 # If using YOLOv8, use this engine create function:
 engine-create-func-name=NvDsInferYoloCudaEngineGet

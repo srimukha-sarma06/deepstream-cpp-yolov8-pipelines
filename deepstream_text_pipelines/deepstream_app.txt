@@ -106,7 +106,7 @@ nvbuf-memory-type=0
 enable=1
 gpu-id=0
 # Points to the file you just created above
-config-file=/workspace/data/config_infer_primary_yolov8.txt
+config-file=/workspace/deepstream_text_pipelines/config_infer_primary_yolov8.txt
 # This ensures we don't accidentally load a ghost engine
 batch-size=10
 bbox-border-color0=1;0;0;1

@@ -27,3 +27,6 @@ models/
 multi2/
 
 DeepStream-Yolo/
+
+# Stray literal "~" directory
+/~/

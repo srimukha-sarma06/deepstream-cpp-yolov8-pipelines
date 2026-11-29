@@ -77,7 +77,7 @@ static void on_demux_pad_added(GstElement *demux, GstPad *pad, gpointer data){
     g_object_set(G_OBJECT(nvdsosd), "display-clock", TRUE, NULL);
     g_object_set(G_OBJECT(sink), "sync", TRUE, "async", FALSE,"port", udp_port, "host", "127.0.0.1", NULL);
     g_object_set(G_OBJECT(rtp), "pt", 96, "config-interval", 1, NULL);
-    g_object_set(G_OBJECT(encoder), "bitrate", 4000000, "insert-sps-pps", 1, "bufapi-version", 1, NULL);
+    g_object_set(G_OBJECT(encoder), "bitrate", 4000000, NULL);
 
     gst_caps_unref(caps1);
     gst_caps_unref(caps2);
@@ -118,7 +118,7 @@ static gboolean graph_generation(gpointer data){
     GST_DEBUG_BIN_TO_DOT_FILE(
         GST_BIN(pipeline),
         GST_DEBUG_GRAPH_SHOW_ALL,
-        "pipeline_playing"
+        "multi_stream_rtsp_graph"
     );
 
     return FALSE;
@@ -178,7 +178,7 @@ int main(int argc, char *argv[]){
     g_object_set(G_OBJECT(multisrc), "width", 1280, "height", 720, "enable-padding", 1, NULL);
     g_object_set(G_OBJECT(multisrc), "batched-push-timeout", 400000, "uri-list", uri_list, NULL);
     g_object_set(G_OBJECT(multisrc), "file-loop", TRUE, NULL);
-    g_object_set(G_OBJECT(pgie), "config-file-path", "/workspace/data/multi/config_infer_primary_yolov8.txt", NULL);
+    g_object_set(G_OBJECT(pgie), "config-file-path", "/workspace/multistream_rtspout/config_infer_primary_yolov8.txt", NULL);
     
     gst_bin_add_many(GST_BIN(pipeline), multisrc, pgie, demux, NULL);
     if(!gst_element_link_many(multisrc, pgie, demux, NULL)){
@@ -187,6 +187,17 @@ int main(int argc, char *argv[]){
     }
 
     g_signal_connect(demux, "pad-added", G_CALLBACK(on_demux_pad_added), pipeline);
+
+    for (int i = 0; i < num_sources; i++) {
+        char padname[16];
+        snprintf(padname, sizeof(padname), "src_%d", i);
+        GstPad *srcpad = gst_element_request_pad_simple(demux, padname);
+        if (!srcpad) {
+            std::cout << "Failed to request demux pad " << padname << std::endl;
+            return -1;
+        }
+        gst_object_unref(srcpad);   // the demux keeps its own ref
+    }
 
     gst_element_set_state(pipeline, GST_STATE_PLAYING);
 
